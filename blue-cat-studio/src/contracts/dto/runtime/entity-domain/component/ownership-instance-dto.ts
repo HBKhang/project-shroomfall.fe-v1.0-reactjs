@@ -4,8 +4,12 @@
  */
 
 import type { ComponentInstanceDTO } from "../../../abstraction/component-instance-dto";
+import type { Gender } from "../../../../enum/entity-domain/gender";
 
 export interface OwnershipInstanceDTO extends ComponentInstanceDTO {
   userID: string;
   personalRoomID: string;
+  name: string;
+  birthDate?: Date;
+  gender: Gender;
 }

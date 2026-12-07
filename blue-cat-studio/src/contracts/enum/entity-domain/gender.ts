@@ -3,6 +3,9 @@
  * Any changes made to this file can be lost when this file is regenerated.
  */
 
-export interface MessageChattedDTO {
-
+export enum Gender {
+  Unspecified = "Unspecified",
+  Male = "Male",
+  Female = "Female",
+  Other = "Other",
 }

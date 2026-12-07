@@ -4,5 +4,8 @@
  */
 
 export interface ChatDTO {
-
+  playerInstanceID: string;
+  senderName: string;
+  message: string;
+  createdAt: Date;
 }
