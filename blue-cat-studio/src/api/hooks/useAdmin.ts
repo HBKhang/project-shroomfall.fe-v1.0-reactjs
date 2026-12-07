@@ -1,8 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../clients/apiClient';
 // Ensure these types match your actual generated contracts
 import type { RoomSpatialDTO } from '../../contracts/dto/runtime/world-domain/room-spatial-dto';
 import type { RoomInstanceDTO } from '../../contracts/dto/runtime/world-domain/room-instance-dto';
+import type { NotificationDTO } from '../../contracts/dto/feature/admin/command/notification-dto';
 
 // --- Query Keys ---
 export const ADMIN_QUERY_KEYS = {
@@ -12,6 +13,8 @@ export const ADMIN_QUERY_KEYS = {
 
     USER_CONNECTIONS: ['admin', 'user-connections'] as const,
     USER_SESSIONS: ['admin', 'user-sessions'] as const,
+
+    NOTIFICATIONS: ['admin', 'notifications'] as const,
 };
 
 // ==========================================
@@ -43,5 +46,40 @@ export const useAdminRoomInstance = (roomSpatialId: string) => {
             return data;
         },
         enabled: !!roomSpatialId,
+    });
+};
+
+/**
+ * Fetch the notification history, oldest first (GET /api/Game/notifications)
+ */
+export const useAdminNotifications = () => {
+    return useQuery({
+        queryKey: ADMIN_QUERY_KEYS.NOTIFICATIONS,
+        queryFn: async (): Promise<NotificationDTO[]> => {
+            const { data } = await apiClient.get<NotificationDTO[]>('/game/game/notifications');
+            return data;
+        },
+    });
+};
+
+// ==========================================
+// --- MUTATIONS (Write Actions) ---
+// ==========================================
+
+/**
+ * Broadcast a notification to every online player, Admin only (POST /api/Admin/notifications).
+ * The server sets id and createdAt.
+ */
+export const usePushNotification = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (dto: Pick<NotificationDTO, 'type' | 'objective' | 'message'>): Promise<NotificationDTO> => {
+            const { data } = await apiClient.post<NotificationDTO>('/game/admin/notifications', dto);
+            return data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.NOTIFICATIONS });
+        },
     });
 };

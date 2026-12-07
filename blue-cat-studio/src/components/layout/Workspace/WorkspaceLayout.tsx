@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { ROUTES } from '../../../constants/routes.constants';
 import { EffectManagement } from '../../designer-components/meta-management/EffectManagement/EffectManagement';
 import { ItemManagement } from '../../designer-components/meta-management/ItemManagement/ItemManagement';
+import { CurrencyBundleManagement } from '../../designer-components/meta-management/CurrencyBundleManagement/CurrencyBundleManagement';
 import { RoomManagement } from '../../designer-components/room-management/RoomManagement';
 import { EntityManagement } from '../../designer-components/entity-management/EntityManagement';
 import { LocalizationManagement } from '../../designer-components/localization-management/LocalizationManagement';
 import { AdminDashboard } from '../../admin-components/dashboard/AdminDashboard';
+import { NotificationManagement } from '../../admin-components/notification-management/NotificationManagement';
 import { DesignDefinitionManagement } from '../../designer-components/versioning-management/DesignDefinitionManagement';
 import { QuestManagement } from '../../game-master-components/quest-management/QuestManagement';
 import type { UserSession } from '../../../models/UserSession';
@@ -45,8 +47,10 @@ const DESIGN_ROLES = [Role.Designer, Role.Admin];
 
 const MENU_ITEMS: MenuItem[] = [
   { name: 'Dashboard', path: 'dashboard', icon: 'dashboard', roles: [Role.Admin], page: AdminDashboard },
+  { name: 'Notifications', path: 'notification-manager', icon: 'campaign', roles: [Role.Admin], page: NotificationManagement },
   { name: 'Effect Design', path: 'effect-designer', icon: 'bolt', roles: DESIGN_ROLES, page: EffectManagement },
   { name: 'Item Design', path: 'item-designer', icon: 'inventory_2', roles: DESIGN_ROLES, page: ItemManagement },
+  { name: 'Currency Bundle Design', path: 'currency-bundle-designer', icon: 'paid', roles: DESIGN_ROLES, page: CurrencyBundleManagement },
   { name: 'Entity Design', path: 'entity-designer', icon: 'smart_toy', roles: DESIGN_ROLES, page: EntityManagement },
   { name: 'Room Design', path: 'room-designer', icon: 'map', roles: DESIGN_ROLES, page: RoomManagement },
   { name: 'Localization Design', path: 'localization-designer', icon: 'translate', roles: DESIGN_ROLES, page: LocalizationManagement },

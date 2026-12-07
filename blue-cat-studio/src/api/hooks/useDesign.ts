@@ -14,10 +14,15 @@ import type { RoomDefinitionDTO } from '../../contracts/dto/definition/world-dom
 import type { LocaleDTO } from '../../contracts/dto/definition/localization-domain/locale-dto';
 import type { LocalizationEntryDTO } from '../../contracts/dto/definition/localization-domain/localization-entry-dto';
 import type { LocalizationEntryQueryDTO } from '../../contracts/dto/feature/design/command/localization-entry-query-dto';
+import type { CurrencyBundleDefinitionDTO } from '../../contracts/dto/definition/meta-domain/currency-bundle-definition-dto';
+import type { UpsertCurrencyBundleDefinitionDTO } from '../../contracts/dto/feature/design/command/upsert-currency-bundle-definition-dto';
 
 // --- Query Keys ---
 export const DESIGN_QUERY_KEYS = {
   SNAPSHOT: (version: string) => ['design', 'snapshot', version] as const,
+
+  // Currency Bundles Cache Roots
+  CURRENCY_BUNDLES: ['design', 'currency-bundles'] as const,
 
   // Effects Cache Roots
   EFFECTS: ['design', 'effects'] as const,
@@ -360,5 +365,70 @@ export const useDesignSnapshot = (version: string) => {
       return data;
     },
     enabled: !!version,
+  });
+};
+
+// ==========================================
+// --- CURRENCY BUNDLES ---
+// ==========================================
+
+/**
+ * Fetch All Currency Bundles (GET /management/design/currency-bundles)
+ */
+export const useDesignAllCurrencyBundles = () => {
+  return useQuery({
+    queryKey: DESIGN_QUERY_KEYS.CURRENCY_BUNDLES,
+    queryFn: async (): Promise<CurrencyBundleDefinitionDTO[]> => {
+      const { data } = await apiClient.get<CurrencyBundleDefinitionDTO[]>('/management/design/currency-bundles');
+      return data;
+    },
+  });
+};
+
+/**
+ * Create Currency Bundle (POST /management/design/currency-bundle)
+ */
+export const useCreateCurrencyBundle = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (dto: UpsertCurrencyBundleDefinitionDTO): Promise<void> => {
+      await apiClient.post('/management/design/currency-bundle', dto);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DESIGN_QUERY_KEYS.CURRENCY_BUNDLES });
+    },
+  });
+};
+
+/**
+ * Update Currency Bundle (PUT /management/design/currency-bundle/{id})
+ */
+export const useUpdateCurrencyBundle = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, dto }: { id: string; dto: UpsertCurrencyBundleDefinitionDTO }): Promise<void> => {
+      await apiClient.put(`/management/design/currency-bundle/${encodeURIComponent(id)}`, dto);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DESIGN_QUERY_KEYS.CURRENCY_BUNDLES });
+    },
+  });
+};
+
+/**
+ * Delete Currency Bundle (DELETE /management/design/currency-bundle/{id})
+ */
+export const useDeleteCurrencyBundle = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string): Promise<void> => {
+      await apiClient.delete(`/management/design/currency-bundle/${encodeURIComponent(id)}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DESIGN_QUERY_KEYS.CURRENCY_BUNDLES });
+    },
   });
 };
