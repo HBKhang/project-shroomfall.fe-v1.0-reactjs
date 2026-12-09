@@ -155,8 +155,9 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
         method: enumToIndex(ItemConsumptionMethod, formData.costConfig.method) as any,
       },
 
-      tradingConfig: formData.tradingConfig?.nPCSellerID.trim()
-        ? { ...formData.tradingConfig, nPCSellerID: formData.tradingConfig.nPCSellerID.trim() }
+      // seller ID is not sent; the backend defaults it to "none"
+      tradingConfig: formData.tradingConfig
+        ? { price: formData.tradingConfig.price } as ItemDefinitionDTO['tradingConfig']
         : undefined,
       requiredMaterials: formData.requiredMaterials.filter(material =>
         material.itemDefinitionID.trim() && material.materialItemDefinitionID.trim() && material.quantity > 0
@@ -347,16 +348,7 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
               />
               Enable NPC selling
             </label>
-            {formData.tradingConfig && <div className="grid grid-cols-2 gap-3">
-              <input
-                type="text"
-                aria-label="NPC seller ID"
-                value={formData.tradingConfig.nPCSellerID}
-                onChange={e => setFormData(prev => ({ ...prev, tradingConfig: { ...prev.tradingConfig!, nPCSellerID: e.target.value } }))}
-                className={baseInputClass}
-                placeholder="NPC seller ID"
-                required
-              />
+            {formData.tradingConfig && <div>
               <input
                 type="number"
                 aria-label="Trading price"
