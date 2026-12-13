@@ -4,6 +4,7 @@ import { EffectManagement } from '../../designer-components/meta-management/Effe
 import { ItemManagement } from '../../designer-components/meta-management/ItemManagement/ItemManagement';
 import { CurrencyBundleManagement } from '../../designer-components/meta-management/CurrencyBundleManagement/CurrencyBundleManagement';
 import { RoomManagement } from '../../designer-components/room-management/RoomManagement';
+import { RunManagement } from '../../designer-components/run-management/RunManagement';
 import { EntityManagement } from '../../designer-components/entity-management/EntityManagement';
 import { LocalizationManagement } from '../../designer-components/localization-management/LocalizationManagement';
 import { AdminDashboard } from '../../admin-components/dashboard/AdminDashboard';
@@ -53,6 +54,7 @@ const MENU_ITEMS: MenuItem[] = [
   { name: 'Currency Bundle Design', path: 'currency-bundle-designer', icon: 'paid', roles: DESIGN_ROLES, page: CurrencyBundleManagement },
   { name: 'Entity Design', path: 'entity-designer', icon: 'smart_toy', roles: DESIGN_ROLES, page: EntityManagement },
   { name: 'Room Design', path: 'room-designer', icon: 'map', roles: DESIGN_ROLES, page: RoomManagement },
+  { name: 'Run Design', path: 'run-designer', icon: 'route', roles: DESIGN_ROLES, page: RunManagement },
   { name: 'Localization Design', path: 'localization-designer', icon: 'translate', roles: DESIGN_ROLES, page: LocalizationManagement },
   { name: 'Definition Design', path: 'definition-designer', icon: 'architecture', roles: DESIGN_ROLES, page: DesignDefinitionManagement },
   { name: 'Quest Management', path: 'quest-manager', icon: 'assignment', roles: [Role.GameMaster], page: QuestManagement },

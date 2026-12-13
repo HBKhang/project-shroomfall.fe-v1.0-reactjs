@@ -236,6 +236,19 @@ export const useImportRoomDefinition = () => {
   });
 };
 
+/**
+ * Import Run Definition File (POST /management/design/run-definition/upload)
+ */
+export const useImportRunDefinition = () => {
+  return useMutation({
+    mutationFn: async (file: File): Promise<void> => {
+      await apiClient.post('/management/design/run-definition/upload', createFileUploadFormData(file), {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+    },
+  });
+};
+
 /** Import localization entries for one locale (POST /management/design/localization-entry/{localeCode}/upload) */
 export const useImportLocalizationEntries = () => {
   const queryClient = useQueryClient();
