@@ -4,6 +4,7 @@ import { AUTH_KEYS } from '../../constants/auth.constants';
 import type { LoginDTO } from '../../contracts/dto/feature/identity/command/login-dto'; 
 import type { RegisterDTO } from '../../contracts/dto/feature/identity/command/register-dto'; 
 import type { UpdateProfileDTO } from '../../contracts/dto/feature/identity/command/update-profile-dto'; 
+import type { ChangePasswordDTO } from '../../contracts/dto/feature/identity/command/change-password-dto';
 import type { TokenDTO } from '../../contracts/dto/feature/identity/response/token-dto';
 
 const handleAuthSuccess = (data: TokenDTO) => {
@@ -50,10 +51,18 @@ export const useIdentity = () => {
     },
   });
 
+  // 5. Change Password Mutation
+  const changePasswordMutation = useMutation({
+    mutationFn: async (dto: ChangePasswordDTO): Promise<void> => {
+      await apiClient.put('/management/identity/password', dto);
+    },
+  });
+
   return {
     login: loginMutation,
     register: registerMutation,
     updateProfile: updateProfileMutation,
     updateLocale: updateLocaleMutation,
+    changePassword: changePasswordMutation,
   };
 };

@@ -4,6 +4,11 @@ import { apiClient } from '../clients/apiClient';
 import type { RoomSpatialDTO } from '../../contracts/dto/runtime/world-domain/room-spatial-dto';
 import type { RoomInstanceDTO } from '../../contracts/dto/runtime/world-domain/room-instance-dto';
 import type { NotificationDTO } from '../../contracts/dto/feature/admin/command/notification-dto';
+import type { PagedResponseDTO } from '../../contracts/dto/abstraction/paged-response-dto';
+import type { UserQueryDTO } from '../../contracts/dto/feature/identity/command/user-query-dto';
+import type { UpdateUserRoleDTO } from '../../contracts/dto/feature/identity/command/update-user-role-dto';
+import type { UpdateUserStatusDTO } from '../../contracts/dto/feature/identity/command/update-user-status-dto';
+import type { UserSummaryDTO } from '../../contracts/dto/feature/identity/response/user-summary-dto';
 
 // --- Query Keys ---
 export const ADMIN_QUERY_KEYS = {
@@ -15,6 +20,9 @@ export const ADMIN_QUERY_KEYS = {
     USER_SESSIONS: ['admin', 'user-sessions'] as const,
 
     NOTIFICATIONS: ['admin', 'notifications'] as const,
+
+    USERS: ['admin', 'users'] as const,
+    USER_LIST: (queries: UserQueryDTO) => ['admin', 'users', queries] as const,
 };
 
 // ==========================================
@@ -80,6 +88,58 @@ export const usePushNotification = () => {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.NOTIFICATIONS });
+        },
+    });
+};
+
+// ==========================================
+// --- USER MANAGEMENT (management service) ---
+// ==========================================
+
+/**
+ * Fetch a page of user accounts (GET /management/admin/users)
+ */
+export const useAdminUsers = (queries: UserQueryDTO) => {
+    return useQuery({
+        queryKey: ADMIN_QUERY_KEYS.USER_LIST(queries),
+        queryFn: async (): Promise<PagedResponseDTO<UserSummaryDTO>> => {
+            const { data } = await apiClient.get<PagedResponseDTO<UserSummaryDTO>>('/management/admin/users', {
+                params: queries,
+            });
+            return data;
+        },
+        placeholderData: (previous) => previous,
+    });
+};
+
+/**
+ * Change a user's role (PUT /management/admin/users/{id}/role)
+ */
+export const useUpdateUserRole = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: async ({ id, dto }: { id: string; dto: UpdateUserRoleDTO }): Promise<void> => {
+            await apiClient.put(`/management/admin/users/${id}/role`, dto);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.USERS });
+        },
+    });
+};
+
+/**
+ * Activate or deactivate a user (PUT /management/admin/users/{id}/status)
+ */
+export const useUpdateUserStatus = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: async ({ id, dto }: { id: string; dto: UpdateUserStatusDTO }): Promise<void> => {
+            await apiClient.put(`/management/admin/users/${id}/status`, dto);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.USERS });
         },
     });
 };

@@ -9,8 +9,10 @@ import { EntityManagement } from '../../designer-components/entity-management/En
 import { LocalizationManagement } from '../../designer-components/localization-management/LocalizationManagement';
 import { AdminDashboard } from '../../admin-components/dashboard/AdminDashboard';
 import { NotificationManagement } from '../../admin-components/notification-management/NotificationManagement';
+import { UserManagement } from '../../admin-components/user-management/UserManagement';
 import { DesignDefinitionManagement } from '../../designer-components/versioning-management/DesignDefinitionManagement';
 import { QuestManagement } from '../../game-master-components/quest-management/QuestManagement';
+import { ChangePasswordModal } from './ChangePasswordModal';
 import type { UserSession } from '../../../models/UserSession';
 import { Role } from '../../../contracts/enum/identity-domain/role';
 import './WorkspaceLayout.css';
@@ -48,6 +50,7 @@ const DESIGN_ROLES = [Role.Designer, Role.Admin];
 
 const MENU_ITEMS: MenuItem[] = [
   { name: 'Dashboard', path: 'dashboard', icon: 'dashboard', roles: [Role.Admin], page: AdminDashboard },
+  { name: 'User Management', path: 'user-manager', icon: 'manage_accounts', roles: [Role.Admin], page: UserManagement },
   { name: 'Notifications', path: 'notification-manager', icon: 'campaign', roles: [Role.Admin], page: NotificationManagement },
   { name: 'Effect Design', path: 'effect-designer', icon: 'bolt', roles: DESIGN_ROLES, page: EffectManagement },
   { name: 'Item Design', path: 'item-designer', icon: 'inventory_2', roles: DESIGN_ROLES, page: ItemManagement },
@@ -64,6 +67,7 @@ const getMenuItemsForRole = (role: Role) => MENU_ITEMS.filter((item) => item.rol
 
 export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ username, role, onLogout }) => {
   const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'Disconnected';
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b border-sky-100 bg-white px-6 shadow-sm font-sans antialiased">
@@ -93,13 +97,23 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ username, role
           </div>
         </div>
 
+        <div className="flex items-center gap-2">
+        <button
+          onClick={() => setIsChangePasswordOpen(true)}
+          className="rounded-lg border border-sky-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-sky-700 shadow-sm transition hover:bg-sky-50 hover:text-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-100 cursor-pointer"
+        >
+          Change Password
+        </button>
         <button
           onClick={onLogout}
           className="rounded-lg border border-sky-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-sky-700 shadow-sm transition hover:bg-sky-50 hover:text-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-100 cursor-pointer"
         >
           Disconnect
         </button>
+        </div>
       </div>
+
+      {isChangePasswordOpen && <ChangePasswordModal onClose={() => setIsChangePasswordOpen(false)} />}
     </header>
   );
 };
