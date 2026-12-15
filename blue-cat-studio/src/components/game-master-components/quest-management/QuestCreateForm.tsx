@@ -5,6 +5,7 @@ import { QuestType } from '../../../contracts/dto/runtime/meta-domain/quest-type
 import type { QuestInstanceDTO } from '../../../contracts/dto/runtime/meta-domain/quest-instance-dto';
 import type { LocaleQuestDTO } from '../../../contracts/dto/runtime/meta-domain/locale-quest-dto';
 import { CustomSelect } from '../../common/CustomSelect/CustomSelect';
+import { RemoveIconButton } from '../../common/IconButton/IconButton';
 import { enumToIndex } from '../../../utils/enum-helper';
 import { EntityType } from '../../../contracts/enum/entity-domain/entity-type';
 
@@ -251,18 +252,15 @@ export const QuestCreateForm: React.FC<Props> = ({ onClose }) => {
                       className={inputClass}
                     />
                   ))}
-                  <button
-                    type="button"
-                    className={removeButtonClass}
+                  <RemoveIconButton
+                    label="Remove category"
                     onClick={() => edit((d) => {
                       const c = d.categorizingConfig!;
                       c.categories.splice(i, 1);
                       // Items pointing at a removed category would be unanswerable
                       c.items.forEach((item) => { if (item.correctCategoryId === category.id) item.correctCategoryId = ''; });
                     })}
-                  >
-                    ✕
-                  </button>
+                  />
                 </div>
               ))}
             </section>
@@ -300,9 +298,7 @@ export const QuestCreateForm: React.FC<Props> = ({ onClose }) => {
                       </option>
                     ))}
                   </select>
-                  <button type="button" className={removeButtonClass} onClick={() => edit((d) => { d.categorizingConfig!.items.splice(i, 1); })}>
-                    ✕
-                  </button>
+                  <RemoveIconButton label="Remove item" onClick={() => edit((d) => { d.categorizingConfig!.items.splice(i, 1); })} />
                 </div>
               ))}
             </section>
@@ -348,9 +344,7 @@ export const QuestCreateForm: React.FC<Props> = ({ onClose }) => {
                     onChange={(e) => edit((d) => { d.shootingConfig!.mushrooms[i].movementSpeed = Number(e.target.value); })}
                     className={`${inputClass} w-24`}
                   />
-                  <button type="button" className={removeButtonClass} onClick={() => edit((d) => { d.shootingConfig!.mushrooms.splice(i, 1); })}>
-                    ✕
-                  </button>
+                  <RemoveIconButton label="Remove mushroom" onClick={() => edit((d) => { d.shootingConfig!.mushrooms.splice(i, 1); })} />
                 </div>
               ))}
             </section>
@@ -395,9 +389,7 @@ export const QuestCreateForm: React.FC<Props> = ({ onClose }) => {
                       onChange={(e) => edit((d) => { d.shootingConfig!.questions[i].timeLimitSeconds = Number(e.target.value); })}
                       className={`${inputClass} w-24`}
                     />
-                    <button type="button" className={removeButtonClass} onClick={() => edit((d) => { d.shootingConfig!.questions.splice(i, 1); })}>
-                      ✕
-                    </button>
+                    <RemoveIconButton label="Remove question" onClick={() => edit((d) => { d.shootingConfig!.questions.splice(i, 1); })} />
                   </div>
                 </div>
               ))}

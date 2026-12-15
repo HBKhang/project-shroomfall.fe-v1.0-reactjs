@@ -17,6 +17,7 @@ import { ItemMeleeConfig } from './ItemConfig/ItemMeleeConfig';
 import { ItemUpgradeConfig } from './ItemConfig/ItemUpgradeConfig';
 import { ItemQuality } from '../../../../contracts/enum/meta-domain/item/item-quality';
 import { CustomSelect } from '../../../common/CustomSelect/CustomSelect';
+import { RemoveIconButton } from '../../../common/IconButton/IconButton';
 
 interface ItemUpsertFormProps {
   item?: ItemDefinitionDTO | null;
@@ -384,7 +385,7 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
               <input aria-label="Item definition ID" value={material.itemDefinitionID} onChange={e => setFormData(prev => ({ ...prev, requiredMaterials: prev.requiredMaterials.map((entry, i) => i === index ? { ...entry, itemDefinitionID: e.target.value } : entry) }))} className={baseInputClass} placeholder="Item definition ID" />
               <input aria-label="Material item definition ID" value={material.materialItemDefinitionID} onChange={e => setFormData(prev => ({ ...prev, requiredMaterials: prev.requiredMaterials.map((entry, i) => i === index ? { ...entry, materialItemDefinitionID: e.target.value } : entry) }))} className={baseInputClass} placeholder="Material item ID" />
               <input aria-label="Material quantity" type="number" min={1} value={material.quantity} onChange={e => setFormData(prev => ({ ...prev, requiredMaterials: prev.requiredMaterials.map((entry, i) => i === index ? { ...entry, quantity: Number(e.target.value) } : entry) }))} className={baseInputClass} />
-              <button type="button" aria-label="Remove material" onClick={() => setFormData(prev => ({ ...prev, requiredMaterials: prev.requiredMaterials.filter((_, i) => i !== index) }))} className="px-2 text-rose-600">×</button>
+              <RemoveIconButton label="Remove material" onClick={() => setFormData(prev => ({ ...prev, requiredMaterials: prev.requiredMaterials.filter((_, i) => i !== index) }))} className="self-center" />
             </div>)}
             {formData.requiredMaterials.length === 0 && <p className="text-xs text-sky-500">No required materials.</p>}
           </section>

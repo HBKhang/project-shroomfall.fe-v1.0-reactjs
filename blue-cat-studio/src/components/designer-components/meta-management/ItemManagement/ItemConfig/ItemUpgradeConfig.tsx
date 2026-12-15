@@ -2,6 +2,7 @@ import { ItemQuality } from "../../../../../contracts/enum/meta-domain/item/item
 import type { UpgradeConfigDTO } from "../../../../../contracts/dto/definition/meta-domain/upgrade-config-dto";
 import type { UpgradeStepDTO } from "../../../../../contracts/dto/definition/meta-domain/upgrade-step-dto";
 import { CustomSelect } from "../../../../common/CustomSelect/CustomSelect";
+import { AddIconButton, PlusIcon, RemoveIconButton } from "../../../../common/IconButton/IconButton";
 
 interface Props {
     itemId: string;
@@ -14,12 +15,6 @@ const QUALITIES = Object.values(ItemQuality);
 const TARGETS = QUALITIES.slice(1); // Medium, High: Low can't be a target
 const toTarget = (from: ItemQuality) => QUALITIES[QUALITIES.indexOf(from) + 1];
 const toFrom = (target: ItemQuality) => QUALITIES[QUALITIES.indexOf(target) - 1];
-
-const PlusIcon = () => (
-    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-    </svg>
-);
 
 export function ItemUpgradeConfig({ itemId, config, onChange }: Props) {
     const labelClass = "block text-xs font-semibold text-sky-700 uppercase tracking-wider mb-1.5";
@@ -55,7 +50,7 @@ export function ItemUpgradeConfig({ itemId, config, onChange }: Props) {
                             <div key={step.from} className="flex flex-col gap-2 rounded-md border border-sky-100 bg-sky-50/40 p-2.5">
                                 <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
                                     <div>
-                                        <label className={labelClass}>Upgrade To ({step.from} → {target})</label>
+                                        <label className={labelClass}>Upgrade To {target}</label>
                                         <CustomSelect
                                             value={target}
                                             onChange={(val) => updateStep(index, { from: toFrom(val as ItemQuality) })}
@@ -75,27 +70,19 @@ export function ItemUpgradeConfig({ itemId, config, onChange }: Props) {
                                             required
                                         />
                                     </div>
-                                    <button
-                                        type="button"
-                                        aria-label="Remove upgrade step"
+                                    <RemoveIconButton
+                                        label="Remove upgrade step"
                                         onClick={() => setSteps(steps.filter((_, i) => i !== index))}
-                                        className="h-10 px-2 text-rose-600"
-                                    >
-                                        ×
-                                    </button>
+                                        className="mb-1.5"
+                                    />
                                 </div>
 
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs font-semibold text-sky-700">Materials</span>
-                                    <button
-                                        type="button"
-                                        aria-label="Add upgrade material"
-                                        title="Add material"
+                                    <AddIconButton
+                                        label="Add material"
                                         onClick={() => updateStep(index, { materials: [...step.materials, { itemDefinitionID: itemId, materialItemDefinitionID: '', quantity: 1 }] })}
-                                        className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-sky-200 bg-sky-50 text-sky-700 transition-colors hover:bg-sky-100 cursor-pointer"
-                                    >
-                                        <PlusIcon />
-                                    </button>
+                                    />
                                 </div>
                                 {step.materials.map((material, mIndex) => (
                                     <div key={mIndex} className="grid grid-cols-[1fr_76px_auto] gap-2">
@@ -114,14 +101,11 @@ export function ItemUpgradeConfig({ itemId, config, onChange }: Props) {
                                             onChange={(e) => updateStep(index, { materials: step.materials.map((m, i) => i === mIndex ? { ...m, quantity: Number(e.target.value) } : m) })}
                                             className={inputClass}
                                         />
-                                        <button
-                                            type="button"
-                                            aria-label="Remove upgrade material"
+                                        <RemoveIconButton
+                                            label="Remove material"
                                             onClick={() => updateStep(index, { materials: step.materials.filter((_, i) => i !== mIndex) })}
-                                            className="px-2 text-rose-600"
-                                        >
-                                            ×
-                                        </button>
+                                            className="self-center"
+                                        />
                                     </div>
                                 ))}
                                 {step.materials.length === 0 && <p className="text-xs text-sky-500">No materials: gold only.</p>}
