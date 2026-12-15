@@ -260,7 +260,6 @@ export const LocalizationManagement: React.FC = () => {
                             <div className="flex flex-col gap-1.5">
                                 <label htmlFor="localization-json" className="text-xs font-semibold text-sky-800">JSON File</label>
                                 <input id="localization-json" type="file" accept=".json,application/json" required onChange={(e) => setUploadFile(e.target.files?.[0] || null)} className="w-full rounded-lg border border-sky-200 bg-sky-50/20 px-3 py-2 text-sm text-sky-900 file:mr-3 file:rounded-md file:border-0 file:bg-sky-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-sky-700" />
-                                <p className="text-xs text-sky-500">Upload the locale JSON file; entries of every locale in it are applied (unknown keys are ignored).</p>
                             </div>
                             <div className="flex justify-end gap-2 border-t border-sky-100 pt-3">
                                 <button type="button" onClick={() => setIsUploadModalOpen(false)} className="rounded-lg border border-sky-200 bg-white px-4 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-50">Cancel</button>
