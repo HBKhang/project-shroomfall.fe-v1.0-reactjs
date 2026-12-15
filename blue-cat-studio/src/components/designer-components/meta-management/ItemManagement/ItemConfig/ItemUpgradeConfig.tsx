@@ -1,7 +1,6 @@
 import { ItemQuality } from "../../../../../contracts/enum/meta-domain/item/item-quality";
 import type { UpgradeConfigDTO } from "../../../../../contracts/dto/definition/meta-domain/upgrade-config-dto";
 import type { UpgradeStepDTO } from "../../../../../contracts/dto/definition/meta-domain/upgrade-step-dto";
-import { CustomSelect } from "../../../../common/CustomSelect/CustomSelect";
 import { AddIconButton, PlusIcon, RemoveIconButton } from "../../../../common/IconButton/IconButton";
 
 interface Props {
@@ -47,19 +46,9 @@ export function ItemUpgradeConfig({ itemId, config, onChange }: Props) {
                         const target = toTarget(step.from);
                         return (
                             <div key={step.from} className="flex flex-col gap-2 rounded-md border border-sky-100 bg-sky-50/40 p-2.5">
-                                <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
-                                    <div>
-                                        <label className={labelClass}>Upgrade To {target}</label>
-                                        <CustomSelect
-                                            value={target}
-                                            onChange={(val) => updateStep(index, { from: toFrom(val as ItemQuality) })}
-                                            options={TARGETS.filter(t => t === target || !usedTargets.includes(t))}
-                                            placeholder="Target quality"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className={labelClass}>Price</label>
-                                        <input
+                                <label className={labelClass}>Upgrade To {target} · Price</label>
+                                <div className="grid grid-cols-[1fr_auto] items-center gap-2">
+                                    <input
                                             type="number"
                                             aria-label="Upgrade price"
                                             min={0}
@@ -68,11 +57,9 @@ export function ItemUpgradeConfig({ itemId, config, onChange }: Props) {
                                             className={inputClass}
                                             required
                                         />
-                                    </div>
                                     <RemoveIconButton
                                         label="Remove upgrade step"
                                         onClick={() => setSteps(steps.filter((_, i) => i !== index))}
-                                        className="mb-1.5"
                                     />
                                 </div>
 
