@@ -229,11 +229,14 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
         </button>
       </div>
 
-      {/* 2-Column Form Layout */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+      {/* 4-Column Form Layout */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-start">
 
         {/* COLUMN 1: Item Meta + Cost Config */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 bg-sky-50/30 p-4 rounded-xl border border-sky-100">
+          <h4 className="text-xs font-bold text-sky-800 uppercase tracking-wider border-b border-sky-100 pb-2">
+            Item Meta & Cost
+          </h4>
           <div>
             <label className={labelClass}>System ID Signature</label>
             <input
@@ -347,9 +350,14 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
             costConfig={formData.costConfig}
             onChange={(field, value) => handleNestedInputChange("costConfig", field, value)}
           />
+        </div>
 
-          <section className="rounded-lg border border-sky-100 bg-white p-3">
-            <label className={labelClass}>Trading Configuration</label>
+        {/* COLUMN 2: Trading + Crafting Materials */}
+        <div className="flex flex-col gap-4 bg-sky-50/30 p-4 rounded-xl border border-sky-100">
+          <h4 className="text-xs font-bold text-sky-800 uppercase tracking-wider border-b border-sky-100 pb-2">
+            Trading Configuration
+          </h4>
+          <div>
             <label className="mb-3 flex items-center gap-2 text-xs text-sky-700">
               <input
                 type="checkbox"
@@ -374,7 +382,7 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
                 required
               />
             </div>}
-          </section>
+          </div>
 
           <section className="rounded-lg border border-sky-100 bg-white p-3">
             <div className="mb-2 flex items-center justify-between">
@@ -390,6 +398,13 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
             {formData.requiredMaterials.length === 0 && <p className="text-xs text-sky-500">No required materials.</p>}
           </section>
 
+        </div>
+
+        {/* COLUMN 3: Upgrade */}
+        <div className="flex flex-col gap-4 bg-sky-50/30 p-4 rounded-xl border border-sky-100">
+          <h4 className="text-xs font-bold text-sky-800 uppercase tracking-wider border-b border-sky-100 pb-2">
+            Upgrade Configuration
+          </h4>
           <ItemUpgradeConfig
             itemId={formData.id}
             config={formData.upgradeConfig}
@@ -397,10 +412,10 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
           />
         </div>
 
-        {/* COLUMN 2: Usage / Category Configuration Block */}
+        {/* COLUMN 4: Usage / Category Configuration Block */}
         <div className="flex flex-col gap-4 bg-sky-50/30 p-4 rounded-xl border border-sky-100">
           <h4 className="text-xs font-bold text-sky-800 uppercase tracking-wider border-b border-sky-100 pb-2">
-            Usage Configuration Modules
+            Usage Configuration
           </h4>
 
           {formData.category === ItemCategory.Consumable && formData.consumableConfig && (

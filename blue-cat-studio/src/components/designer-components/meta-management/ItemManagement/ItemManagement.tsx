@@ -162,7 +162,7 @@ export const ItemManagement: React.FC = () => {
             <main className={`grid gap-6 transition-all duration-300 ${isFormOpen ? 'grid-cols-1 lg:grid-cols-12' : 'grid-cols-1'}`}>
 
                 {/* LEFT PANEL: Data Matrix Pipelines */}
-                <section className={`bg-white rounded-xl border border-sky-100 shadow-sm p-5 flex flex-col justify-between ${isFormOpen ? 'lg:col-span-4' : 'lg:col-span-12'}`}>
+                <section className={`bg-white rounded-xl border border-sky-100 shadow-sm p-5 flex flex-col justify-between ${isFormOpen ? 'hidden' : 'lg:col-span-12'}`}>
                     <div>
                         <h2 className="text-base font-semibold text-sky-900 mb-4 border-b border-sky-50 pb-2">Item Definition Pipelines</h2>
 
@@ -320,7 +320,7 @@ export const ItemManagement: React.FC = () => {
 
                 {/* RIGHT PANEL: Focused Form Display Canvas */}
                 {isFormOpen && (
-                    <section className="bg-white rounded-xl border border-sky-100 shadow-sm p-5 lg:col-span-8">
+                    <section className="bg-white rounded-xl border border-sky-100 shadow-sm p-5 lg:col-span-12">
                         <ItemUpsertForm
                             item={selectedItem}
                             onClose={handleCloseFormWorkspace}

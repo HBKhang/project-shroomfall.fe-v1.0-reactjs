@@ -30,8 +30,7 @@ export function ItemUpgradeConfig({ itemId, config, onChange }: Props) {
     const unusedTargets = TARGETS.filter(t => !usedTargets.includes(t));
 
     return (
-        <section className="rounded-lg border border-sky-100 bg-white p-3">
-            <label className={labelClass}>Upgrade Configuration</label>
+        <div>
             <label className="mb-3 flex items-center gap-2 text-xs text-sky-700">
                 <input
                     type="checkbox"
@@ -126,6 +125,6 @@ export function ItemUpgradeConfig({ itemId, config, onChange }: Props) {
                     {steps.length === 0 && <p className="text-xs text-sky-500">No steps yet: add one per quality jump.</p>}
                 </div>
             )}
-        </section>
+        </div>
     );
 }
