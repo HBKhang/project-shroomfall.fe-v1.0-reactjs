@@ -15,7 +15,6 @@ export const LocalizationManagement: React.FC = () => {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [activeEntry, setActiveEntry] = useState<LocalizationEntryDTO | null>(null);
     const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-    const [uploadLocaleCode, setUploadLocaleCode] = useState('');
     const [uploadFile, setUploadFile] = useState<File | null>(null);
 
     const { data, isLoading, isError, refetch } = useDesignLocalizationEntries(
@@ -64,9 +63,9 @@ export const LocalizationManagement: React.FC = () => {
 
     const handleUploadEntries = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!uploadFile || !uploadLocaleCode) return;
+        if (!uploadFile) return;
 
-        importEntries({ localeCode: uploadLocaleCode, file: uploadFile }, {
+        importEntries(uploadFile, {
             onSuccess: () => {
                 setIsUploadModalOpen(false);
                 setUploadFile(null);
@@ -92,11 +91,7 @@ export const LocalizationManagement: React.FC = () => {
                 </div>
                 <button
                     type="button"
-                    onClick={() => {
-                        setUploadLocaleCode(queryParams.localeCode || localeOptions[0] || '');
-                        setIsUploadModalOpen(true);
-                    }}
-                    disabled={localeOptions.length === 0}
+                    onClick={() => setIsUploadModalOpen(true)}
                     className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     <span className="material-symbols-outlined text-[18px]">upload_file</span>
@@ -263,20 +258,13 @@ export const LocalizationManagement: React.FC = () => {
                         </div>
                         <form onSubmit={handleUploadEntries} className="flex flex-col gap-4">
                             <div className="flex flex-col gap-1.5">
-                                <label htmlFor="upload-locale" className="text-xs font-semibold text-sky-800">Locale Code</label>
-                                <select id="upload-locale" required value={uploadLocaleCode} onChange={(e) => setUploadLocaleCode(e.target.value)} className="w-full rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-sky-900 outline-none focus:border-sky-400 focus:ring-4 focus:ring-sky-100">
-                                    <option value="" disabled>Select a locale</option>
-                                    {localeOptions.map((locale) => <option key={locale} value={locale}>{locale}</option>)}
-                                </select>
-                            </div>
-                            <div className="flex flex-col gap-1.5">
                                 <label htmlFor="localization-json" className="text-xs font-semibold text-sky-800">JSON File</label>
                                 <input id="localization-json" type="file" accept=".json,application/json" required onChange={(e) => setUploadFile(e.target.files?.[0] || null)} className="w-full rounded-lg border border-sky-200 bg-sky-50/20 px-3 py-2 text-sm text-sky-900 file:mr-3 file:rounded-md file:border-0 file:bg-sky-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-sky-700" />
-                                <p className="text-xs text-sky-500">Upload the locale JSON file; only the selected locale’s entries will be applied.</p>
+                                <p className="text-xs text-sky-500">Upload the locale JSON file; entries of every locale in it are applied (unknown keys are ignored).</p>
                             </div>
                             <div className="flex justify-end gap-2 border-t border-sky-100 pt-3">
                                 <button type="button" onClick={() => setIsUploadModalOpen(false)} className="rounded-lg border border-sky-200 bg-white px-4 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-50">Cancel</button>
-                                <button type="submit" disabled={!uploadFile || !uploadLocaleCode || isUploading} className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50">
+                                <button type="submit" disabled={!uploadFile || isUploading} className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50">
                                     <span className="material-symbols-outlined text-[14px]">cloud_upload</span>
                                     {isUploading ? 'Uploading...' : 'Upload File'}
                                 </button>

@@ -270,14 +270,14 @@ export const useImportRunDefinition = () => {
   });
 };
 
-/** Import localization entries for one locale (POST /management/design/localization-entry/{localeCode}/upload) */
+/** Import localization entries for every locale in the file (POST /management/design/localization-entry/upload) */
 export const useImportLocalizationEntries = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ localeCode, file }: { localeCode: string; file: File }): Promise<void> => {
+    mutationFn: async (file: File): Promise<void> => {
       await apiClient.post(
-        `/management/design/localization-entry/${encodeURIComponent(localeCode)}/upload`,
+        '/management/design/localization-entry/upload',
         createFileUploadFormData(file),
         { headers: { 'Content-Type': 'multipart/form-data' } },
       );
