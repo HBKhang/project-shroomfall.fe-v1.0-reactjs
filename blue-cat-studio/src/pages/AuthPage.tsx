@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PasswordInput } from '../components/common/PasswordInput/PasswordInput';
 import { useIdentity } from '../api/hooks/useIdentity';
 import Avatar from '../assets/logo/avatar.gif';
 
@@ -67,8 +68,7 @@ export const AuthPage: React.FC<AuthPageProps> = () => {
             <span className="material-symbols-outlined text-[20px] text-sky-500">lock</span>
             Password
           </label>
-          <input
-            type="password"
+          <PasswordInput
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required

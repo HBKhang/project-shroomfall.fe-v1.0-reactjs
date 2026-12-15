@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PasswordInput } from '../../common/PasswordInput/PasswordInput';
 import { isAxiosError } from 'axios';
 import { useIdentity } from '../../../api/hooks/useIdentity';
 
@@ -7,7 +8,7 @@ interface ChangePasswordModalProps {
 }
 
 const INPUT_CLASS =
-  'mt-1 w-full rounded-lg border border-sky-200 px-3 py-2 text-sm text-sky-950 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100';
+  'w-full rounded-lg border border-sky-200 px-3 py-2 text-sm text-sky-950 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100';
 
 export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ onClose }) => {
   const { changePassword } = useIdentity();
@@ -81,33 +82,33 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ onClos
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
             <label className="block text-xs font-semibold text-sky-800">
               Current password
-              <input
-                type="password"
+              <PasswordInput
                 autoComplete="current-password"
                 autoFocus
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 className={INPUT_CLASS}
+                wrapperClassName="mt-1"
               />
             </label>
             <label className="block text-xs font-semibold text-sky-800">
               New password
-              <input
-                type="password"
+              <PasswordInput
                 autoComplete="new-password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 className={INPUT_CLASS}
+                wrapperClassName="mt-1"
               />
             </label>
             <label className="block text-xs font-semibold text-sky-800">
               Confirm new password
-              <input
-                type="password"
+              <PasswordInput
                 autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className={INPUT_CLASS}
+                wrapperClassName="mt-1"
               />
             </label>
 
