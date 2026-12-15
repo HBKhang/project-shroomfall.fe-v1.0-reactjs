@@ -13,6 +13,7 @@ import type { PlaceableConfigDTO } from "./placeable-config-dto";
 import type { RangedConfigDTO } from "./ranged-config-dto";
 import type { MeleeConfigDTO } from "./melee-config-dto";
 import type { TradingConfigDTO } from "./trading-config-dto";
+import type { UpgradeConfigDTO } from "./upgrade-config-dto";
 import type { CostConfigDTO } from "./cost-config-dto";
 import type { RequiredMaterialDTO } from "./required-material-dto";
 
@@ -30,6 +31,7 @@ export interface ItemDefinitionDTO {
   rangedConfig?: RangedConfigDTO;
   meleeConfig?: MeleeConfigDTO;
   tradingConfig?: TradingConfigDTO;
+  upgradeConfig?: UpgradeConfigDTO;
   costConfig: CostConfigDTO;
   requiredMaterials: RequiredMaterialDTO[];
 }

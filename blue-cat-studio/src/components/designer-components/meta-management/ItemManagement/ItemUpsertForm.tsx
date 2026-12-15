@@ -342,7 +342,7 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
                 checked={!!formData.tradingConfig}
                 onChange={(e) => setFormData(prev => ({
                   ...prev,
-                  tradingConfig: e.target.checked ? { nPCSellerID: '', price: 0 } : undefined
+                  tradingConfig: e.target.checked ? { price: 0 } : undefined
                 }))}
                 className="rounded border-sky-300 text-sky-600"
               />

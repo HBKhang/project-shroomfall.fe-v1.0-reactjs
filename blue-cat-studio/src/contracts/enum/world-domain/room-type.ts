@@ -6,4 +6,5 @@
 export enum RoomType {
   PersonalSpace = "PersonalSpace",
   PublicSpace = "PublicSpace",
+  TeamSpace = "TeamSpace",
 }

@@ -4,6 +4,5 @@
  */
 
 export interface TradingConfigDTO {
-  nPCSellerID: string;
   price: number;
 }

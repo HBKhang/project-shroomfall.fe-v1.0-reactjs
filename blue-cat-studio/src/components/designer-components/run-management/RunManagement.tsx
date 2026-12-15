@@ -1,25 +1,37 @@
 import React, { useState } from 'react';
-import { isAxiosError } from 'axios';
+import { useDesignAllRuns } from '../../../api/hooks/useDesign';
 import { useImportRunDefinition } from '../../../api/hooks/useDesign';
-
-const EXAMPLE_PAYLOAD = `{
-  "run": { "id": "forest_run" },
-  "levels": [
-    { "levelNumber": 1, "roomDefinitionID": "forest_team_1a" },
-    { "levelNumber": 1, "roomDefinitionID": "forest_team_1b" },
-    { "levelNumber": 2, "roomDefinitionID": "forest_team_boss" }
-  ]
-}`;
+import type { RunDefinitionQueryDTO } from '../../../contracts/dto/feature/design/command/run-definition-query-dto';
 
 export const RunManagement: React.FC = () => {
-    const [selectedFile, setSelectedFile] = useState<File | null>(null);
-    const [inputKey, setInputKey] = useState(0);
-    const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-    const { mutate: uploadRun, isPending } = useImportRunDefinition();
+    const [queryParams, setQueryParams] = useState<Partial<RunDefinitionQueryDTO>>({
+        searchTerm: '',
+        pageNumber: 1,
+        pageSize: 10,
+    });
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setSelectedFile(e.target.files?.[0] ?? null);
-        setFeedback(null);
+    const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+    const { data, isLoading, isError, refetch } = useDesignAllRuns(
+        queryParams as RunDefinitionQueryDTO
+    );
+
+    const { mutate: uploadRun, isPending: isUploading } = useImportRunDefinition();
+
+    const updateFilterField = (field: keyof RunDefinitionQueryDTO, value: any) => {
+        setQueryParams((prev) => ({
+            ...prev,
+            [field]: value !== undefined ? value : undefined,
+            pageNumber: 1,
+        }));
+    };
+
+    const shiftPage = (direction: number) => {
+        setQueryParams((prev) => ({
+            ...prev,
+            pageNumber: Math.max(1, (prev.pageNumber || 1) + direction),
+        }));
     };
 
     const handleUploadSubmit = (e: React.FormEvent) => {
@@ -28,82 +40,214 @@ export const RunManagement: React.FC = () => {
 
         uploadRun(selectedFile, {
             onSuccess: () => {
-                setFeedback({ type: 'success', message: `${selectedFile.name} uploaded. Publish it from Definition Design to send it to the game.` });
                 setSelectedFile(null);
-                setInputKey((k) => k + 1);
+                setIsUploadModalOpen(false);
+                refetch();
             },
-            onError: (err) => {
-                const responseData = isAxiosError(err) ? err.response?.data : undefined;
-                let errorMsg = 'Failed to upload the run definition.';
-                if (responseData?.message) {
-                    errorMsg = Array.isArray(responseData.message) ? responseData.message.join(', ') : responseData.message;
-                }
-                setFeedback({ type: 'error', message: errorMsg });
+            onError: (err: any) => {
+                console.error("Failed to upload run definition:", err);
             },
         });
     };
 
     return (
         <div className="min-h-screen bg-sky-50/50 p-8 font-sans antialiased text-sky-950">
-            <header className="mb-8 border-b border-sky-100 pb-5">
-                <h1 className="text-2xl font-bold tracking-tight text-sky-950">Run Configuration</h1>
-                <p className="mt-1.5 text-sm text-sky-600/80">Upload a team run: its levels and the rooms each level can use.</p>
+            {/* Header Section */}
+            <header className="mb-8 flex items-end justify-between border-b border-sky-100 pb-5">
+                <div>
+                    <h1 className="text-2xl font-bold tracking-tight text-sky-950">
+                        Run Blueprint Matrix
+                    </h1>
+                    <p className="mt-1.5 text-sm text-sky-600/80">
+                        Inspect team runs, their level order, and the rooms each level uses.
+                    </p>
+                </div>
+
+                <button
+                    onClick={() => setIsUploadModalOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-500 cursor-pointer"
+                >
+                    <span className="text-lg leading-none">+</span> Upload Run Definition
+                </button>
             </header>
 
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 w-full">
-                <div className="rounded-xl border border-sky-100 bg-white p-6 shadow-sm">
-                    <form onSubmit={handleUploadSubmit} className="flex flex-col gap-5">
-                        <label className="text-xs font-bold uppercase tracking-wider text-sky-500">Run Definition File (.json)</label>
-                        <input
-                            key={inputKey}
-                            type="file"
-                            accept=".json,application/json"
-                            onChange={handleFileChange}
-                            className="block w-full text-sm text-sky-500
-                                file:mr-4 file:py-2 file:px-4
-                                file:rounded-lg file:border-0
-                                file:text-sm file:font-semibold
-                                file:bg-sky-50 file:text-sky-700
-                                hover:file:bg-sky-100 cursor-pointer"
-                        />
-
-                        {feedback && (
-                            <div
-                                className={`rounded-lg px-4 py-3 text-sm font-medium ${
-                                    feedback.type === 'success'
-                                        ? 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20'
-                                        : 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20'
-                                }`}
-                            >
-                                {feedback.message}
-                            </div>
-                        )}
-
-                        <div className="flex justify-end pt-2 border-t border-sky-100">
-                            <button
-                                type="submit"
-                                disabled={!selectedFile || isPending}
-                                className={`rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition ${
-                                    selectedFile && !isPending ? 'hover:bg-sky-500 cursor-pointer' : 'opacity-50 cursor-not-allowed'
-                                }`}
-                            >
-                                {isPending ? 'Uploading...' : 'Upload Run'}
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                <div className="rounded-xl border border-sky-100 bg-white p-6 shadow-sm">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-sky-500">File Format</h2>
-                    <pre className="mt-3 overflow-x-auto rounded-lg bg-sky-950 p-4 font-mono text-xs leading-relaxed text-sky-100">{EXAMPLE_PAYLOAD}</pre>
-                    <ul className="mt-4 list-disc space-y-1.5 pl-5 text-xs text-sky-700">
-                        <li>Levels are numbered 1 to N with no gaps.</li>
-                        <li>Every room must already exist and be a TeamSpace room.</li>
-                        <li>A level with several rooms picks one of them at random for each run.</li>
-                        <li>Uploading an existing run ID replaces all of its levels.</li>
-                    </ul>
+            {/* Control Filters Panel */}
+            <div className="mb-6 flex flex-wrap items-center gap-4 rounded-xl border border-sky-100 bg-white p-4 shadow-sm">
+                <div className="relative flex-1 min-w-[280px]">
+                    <input
+                        type="text"
+                        placeholder="Search matching run or room IDs..."
+                        value={queryParams.searchTerm || ''}
+                        onChange={(e) => updateFilterField('searchTerm', e.target.value)}
+                        className="w-full rounded-lg border border-sky-200 bg-sky-50/20 px-4 py-2 text-sm text-sky-900 placeholder-sky-400 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-100"
+                    />
                 </div>
             </div>
+
+            {/* Main Specification Matrix Table */}
+            <div className="overflow-hidden rounded-xl border border-sky-100 bg-white shadow-sm">
+                {isLoading ? (
+                    <div className="flex flex-col items-center justify-center py-20 text-sm font-medium text-sky-500">
+                        <svg className="animate-spin -ml-1 mr-3 h-6 w-6 text-sky-500 mb-2" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        </svg>
+                        Polling run layouts...
+                    </div>
+                ) : isError ? (
+                    <div className="flex flex-col items-center gap-3 py-16 text-center">
+                        <span className="text-sm font-medium text-amber-700 bg-amber-50 px-3 py-1.5 rounded-md border border-amber-200">
+                            Network sync interrupt: Failed to pull run definition schemas.
+                        </span>
+                        <button
+                            onClick={() => refetch()}
+                            className="rounded-lg bg-sky-100 px-4 py-2 text-sm font-semibold text-sky-700 transition hover:bg-sky-200 cursor-pointer"
+                        >
+                            Force Sync Re-check
+                        </button>
+                    </div>
+                ) : (
+                    <>
+                        <div className="overflow-x-auto">
+                            <table className="min-w-full table-fixed border-collapse text-left text-sm">
+                                <thead>
+                                    <tr className="border-b border-sky-100 bg-sky-50/70 text-xs font-bold tracking-wider text-sky-800 uppercase">
+                                        <th className="px-6 py-3.5 font-semibold w-1/4">
+                                            <div className="flex items-center gap-2">
+                                                <svg className="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                                                </svg>
+                                                Run ID
+                                            </div>
+                                        </th>
+                                        <th className="px-6 py-3.5 font-semibold w-1/6">
+                                            <div className="flex items-center gap-2">
+                                                <svg className="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                                                </svg>
+                                                Levels
+                                            </div>
+                                        </th>
+                                        <th className="px-6 py-3.5 font-semibold">
+                                            <div className="flex items-center gap-2">
+                                                <svg className="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                </svg>
+                                                Level Rooms
+                                            </div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-sky-50 bg-white">
+                                    {data?.items?.length ? (
+                                        data.items.map((run) => (
+                                            <tr key={run.id} className="hover:bg-sky-50/40 transition">
+                                                <td className="px-6 py-4 font-mono text-xs font-semibold text-sky-900 truncate">
+                                                    {run.id}
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <span className="inline-flex rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700">
+                                                        {new Set(run.levels.map((l) => l.levelNumber)).size}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        {run.levels.length ? run.levels.map((level) => (
+                                                            <span
+                                                                key={`${level.levelNumber}-${level.roomDefinitionID}`}
+                                                                className="inline-flex rounded-md bg-sky-50 px-2 py-0.5 font-mono text-[11px] text-sky-700 ring-1 ring-inset ring-sky-100"
+                                                            >
+                                                                {level.levelNumber}: {level.roomDefinitionID}
+                                                            </span>
+                                                        )) : '—'}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    ) : (
+                                        <tr>
+                                            <td colSpan={3} className="py-16 text-center text-sm font-medium text-sky-400">
+                                                No active run definitions match the current criteria parameters.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Pagination System */}
+                        <div className="flex items-center justify-between border-t border-sky-100 bg-sky-50/30 px-6 py-4">
+                            <button
+                                onClick={() => shiftPage(-1)}
+                                disabled={(queryParams.pageNumber || 1) <= 1}
+                                className="rounded-lg border border-sky-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-sky-700 shadow-sm transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                            >
+                                Previous
+                            </button>
+
+                            <span className="text-xs font-medium text-sky-600">
+                                Matrix Frame Index: <strong className="font-bold text-sky-900">{queryParams.pageNumber}</strong>
+                            </span>
+
+                            <button
+                                onClick={() => shiftPage(1)}
+                                disabled={!data || data.items.length < (queryParams.pageSize || 10)}
+                                className="rounded-lg bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:bg-sky-200 cursor-pointer"
+                            >
+                                Next
+                            </button>
+                        </div>
+                    </>
+                )}
+            </div>
+
+            {/* Upload Modal Overlay */}
+            {isUploadModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-sky-950/40 backdrop-blur-xs p-4">
+                    <div className="w-full max-w-lg rounded-xl border border-sky-100 bg-white p-6 shadow-xl flex flex-col gap-4">
+                        <div className="flex items-center justify-between border-b border-sky-100 pb-3">
+                            <h3 className="text-base font-semibold text-sky-950">Upload Run Definition Package</h3>
+                            <button
+                                onClick={() => setIsUploadModalOpen(false)}
+                                className="text-sky-400 hover:text-sky-700 font-bold text-lg cursor-pointer"
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        <p className="text-xs text-sky-600/80">
+                            Select a valid package file (JSON format) to import or update a run definition.
+                        </p>
+
+                        <form onSubmit={handleUploadSubmit} className="flex flex-col gap-4">
+                            <input
+                                type="file"
+                                onChange={(e) => e.target.files && setSelectedFile(e.target.files[0])}
+                                className="block w-full text-sm text-sky-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 cursor-pointer"
+                            />
+
+                            <div className="flex justify-end gap-2 pt-3 border-t border-sky-100">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsUploadModalOpen(false)}
+                                    className="rounded-lg border border-sky-200 bg-white px-4 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={!selectedFile || isUploading}
+                                    className={`rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition ${
+                                        selectedFile && !isUploading ? 'hover:bg-sky-500 cursor-pointer' : 'opacity-50 cursor-not-allowed'
+                                    }`}
+                                >
+                                    {isUploading ? 'Uploading Matrix...' : 'Commit Upload Package'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

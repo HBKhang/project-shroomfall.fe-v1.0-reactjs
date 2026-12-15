@@ -11,6 +11,8 @@ import type { ItemDefinitionDTO } from '../../contracts/dto/definition/meta-doma
 import type { ItemDefinitionQueryDTO } from '../../contracts/dto/feature/design/command/item-definition-query-dto';
 import type { RoomDefinitionQueryDTO } from '../../contracts/dto/feature/design/command/room-definition-query-dto';
 import type { RoomDefinitionDTO } from '../../contracts/dto/definition/world-domain/room-definition-dto';
+import type { RunDefinitionQueryDTO } from '../../contracts/dto/feature/design/command/run-definition-query-dto';
+import type { RunDefinitionDetailDTO } from '../../contracts/dto/definition/world-domain/run-definition-detail-dto';
 import type { LocaleDTO } from '../../contracts/dto/definition/localization-domain/locale-dto';
 import type { LocalizationEntryDTO } from '../../contracts/dto/definition/localization-domain/localization-entry-dto';
 import type { LocalizationEntryQueryDTO } from '../../contracts/dto/feature/design/command/localization-entry-query-dto';
@@ -45,6 +47,10 @@ export const DESIGN_QUERY_KEYS = {
   // Rooms Cache Roots
   ROOMS: ['design', 'rooms'] as const,
   ROOMS_LIST: (queries: RoomDefinitionQueryDTO) => ['design', 'rooms', 'list', queries] as const,
+
+  // Runs Cache Roots
+  RUNS: ['design', 'runs'] as const,
+  RUNS_LIST: (queries: RunDefinitionQueryDTO) => ['design', 'runs', 'list', queries] as const,
 };
 
 // Helper for multipart/form-data upload requests
@@ -153,6 +159,21 @@ export const useDesignAllRooms = (queries: RoomDefinitionQueryDTO) => {
     queryKey: DESIGN_QUERY_KEYS.ROOMS_LIST(queries),
     queryFn: async (): Promise<PagedResponseDTO<RoomDefinitionDTO>> => {
       const { data } = await apiClient.get<PagedResponseDTO<RoomDefinitionDTO>>('/management/design/rooms', {
+        params: queries,
+      });
+      return data;
+    },
+  });
+};
+
+/**
+ * Fetch All Runs (GET /management/design/runs)
+ */
+export const useDesignAllRuns = (queries: RunDefinitionQueryDTO) => {
+  return useQuery({
+    queryKey: DESIGN_QUERY_KEYS.RUNS_LIST(queries),
+    queryFn: async (): Promise<PagedResponseDTO<RunDefinitionDetailDTO>> => {
+      const { data } = await apiClient.get<PagedResponseDTO<RunDefinitionDetailDTO>>('/management/design/runs', {
         params: queries,
       });
       return data;

@@ -17,6 +17,8 @@ import type { EntityDefinitionDTO } from "../definition/entity-domain/entity-def
 import type { RoomDefinitionDTO } from "../definition/world-domain/room-definition-dto";
 import type { EntitySpawnRuleDTO } from "../definition/world-domain/entity-spawn-rule-dto";
 import type { CellDTO } from "../definition/world-domain/cell-dto";
+import type { RunDefinitionDTO } from "../definition/world-domain/run-definition-dto";
+import type { RunLevelDTO } from "../definition/world-domain/run-level-dto";
 import type { LocaleDTO } from "../definition/localization-domain/locale-dto";
 
 export interface DefinitionCacheDTO {
@@ -35,5 +37,7 @@ export interface DefinitionCacheDTO {
   rooms: RoomDefinitionDTO[];
   entitySpawnRules: EntitySpawnRuleDTO[];
   cells: CellDTO[];
+  runs: RunDefinitionDTO[];
+  runLevels: RunLevelDTO[];
   locales: LocaleDTO[];
 }
