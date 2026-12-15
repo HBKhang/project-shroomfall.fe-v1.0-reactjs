@@ -14,6 +14,8 @@ import { ItemEquippableConfig } from './ItemConfig/ItemEquippableConfig';
 import { ItemPlaceableConfig } from './ItemConfig/ItemPlaceableConfig';
 import { ItemRangedConfig } from './ItemConfig/ItemRangedConfig';
 import { ItemMeleeConfig } from './ItemConfig/ItemMeleeConfig';
+import { ItemUpgradeConfig } from './ItemConfig/ItemUpgradeConfig';
+import { ItemQuality } from '../../../../contracts/enum/meta-domain/item/item-quality';
 import { CustomSelect } from '../../../common/CustomSelect/CustomSelect';
 
 interface ItemUpsertFormProps {
@@ -155,9 +157,20 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
         method: enumToIndex(ItemConsumptionMethod, formData.costConfig.method) as any,
       },
 
-      // seller ID is not sent; the backend defaults it to "none"
       tradingConfig: formData.tradingConfig
         ? { price: formData.tradingConfig.price } as ItemDefinitionDTO['tradingConfig']
+        : undefined,
+      // Empty material rows are dropped; the item's own ID is the owner of every row
+      upgradeConfig: formData.upgradeConfig && formData.upgradeConfig.steps.length > 0
+        ? {
+          steps: formData.upgradeConfig.steps.map(step => ({
+            from: enumToIndex(ItemQuality, step.from) as any,
+            price: step.price,
+            materials: step.materials
+              .filter(m => m.materialItemDefinitionID.trim() && m.quantity > 0)
+              .map(m => ({ ...m, itemDefinitionID: formData.id })),
+          })),
+        }
         : undefined,
       requiredMaterials: formData.requiredMaterials.filter(material =>
         material.itemDefinitionID.trim() && material.materialItemDefinitionID.trim() && material.quantity > 0
@@ -375,6 +388,12 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
             </div>)}
             {formData.requiredMaterials.length === 0 && <p className="text-xs text-sky-500">No required materials.</p>}
           </section>
+
+          <ItemUpgradeConfig
+            itemId={formData.id}
+            config={formData.upgradeConfig}
+            onChange={(upgradeConfig) => setFormData(prev => ({ ...prev, upgradeConfig }))}
+          />
         </div>
 
         {/* COLUMN 2: Usage / Category Configuration Block */}

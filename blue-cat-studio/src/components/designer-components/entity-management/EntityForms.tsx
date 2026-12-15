@@ -5,6 +5,7 @@ import { AttributeType } from '../../../contracts/enum/meta-domain/effect/attrib
 import { CollisionLayer } from '../../../contracts/enum/entity-domain/collision-layer';
 import { CollisionShapeType } from '../../../contracts/enum/entity-domain/collision-shape-type';
 import { ItemQuality } from '../../../contracts/enum/meta-domain/item/item-quality';
+import { ItemType } from '../../../contracts/enum/meta-domain/item/item-type';
 import { useDesignAllItems } from '../../../api/hooks/useDesign';
 import { useRef } from 'react';
 import { CustomSelect } from '../../common/CustomSelect/CustomSelect';
@@ -276,6 +277,21 @@ export const AIForm = ({
             />
         </FormField>
 
+        <FormField label="Experience Reward">
+            <Input
+                type="number"
+                step="any"
+                min={0}
+                value={data.experienceReward ?? 0}
+                onChange={(e) =>
+                    onChange({
+                        ...data,
+                        experienceReward: parseFloat(e.target.value) || 0,
+                    })
+                }
+            />
+        </FormField>
+
         {/* Manual Text Input occupying 2 columns */}
         <div className="col-span-2">
             <FormField label="Equipped Item Definition ID">
@@ -307,6 +323,21 @@ export const AIForm = ({
                 className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
             />
             Is AI Controlled
+        </label>
+
+        <label className="mt-5 flex cursor-pointer select-none items-center gap-2 text-sm font-medium text-slate-700">
+            <input
+                type="checkbox"
+                checked={!!data.isBoss}
+                onChange={(e) =>
+                    onChange({
+                        ...data,
+                        isBoss: e.target.checked,
+                    })
+                }
+                className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+            />
+            Is Boss (blocks the room exit until defeated)
         </label>
     </FormRow>
 );
@@ -488,6 +519,35 @@ export const InventoryForm = ({ data, onChange }: { data: any; onChange: (d: any
                     onChange={e => onChange({ ...data, slotCount: parseInt(e.target.value, 10) || 0 })}
                 />
             </FormField>
+
+            {/* Part 1b: Item types this entity may use (player classes); none ticked = no restriction */}
+            <div className="flex flex-col gap-2 p-3.5 bg-slate-50 border border-slate-200 rounded-lg">
+                <span className="text-xs font-semibold text-slate-700 uppercase tracking-wider">Allowed Item Types</span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                    {Object.values(ItemType).map((typeName) => {
+                        const index = enumToIndex(ItemType, typeName);
+                        const allowed: number[] = (data.allowedItemTypes || []).map((t: any) => typeof t === 'string' ? enumToIndex(ItemType, t) : t);
+                        const checked = allowed.includes(index);
+                        return (
+                            <label key={typeName} className="flex cursor-pointer select-none items-center gap-2 text-xs text-slate-700">
+                                <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() => onChange({
+                                        ...data,
+                                        allowedItemTypes: checked
+                                            ? allowed.filter(t => t !== index)
+                                            : [...allowed, index].sort((a, b) => a - b),
+                                    })}
+                                    className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+                                />
+                                {typeName}
+                            </label>
+                        );
+                    })}
+                </div>
+                <span className="text-xs text-slate-400 italic">None ticked = can use every item type.</span>
+            </div>
 
             {/* Part 2: Search Bar & Item Picker Section */}
             <div className="flex flex-col gap-2 p-3.5 bg-slate-50 border border-slate-200 rounded-lg">

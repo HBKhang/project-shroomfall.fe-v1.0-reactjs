@@ -4,6 +4,7 @@ import { ItemCategory } from "../contracts/enum/meta-domain/item/item-category";
 import { EntityAction } from "../contracts/enum/entity-domain/entity-action";
 import { ItemConsumptionMethod } from "../contracts/enum/meta-domain/item/item-consumption-method";
 import { EquipmentSlot } from "../contracts/enum/meta-domain/item/equipment-slot";
+import { ItemQuality } from "../contracts/enum/meta-domain/item/item-quality";
 import { enumToString } from "../utils/enum-helper";
 import type { ItemDefinitionDTO } from "../contracts/dto/definition/meta-domain/item-definition-dto";
 
@@ -60,6 +61,15 @@ export const useItemUpsertForm = (item?: ItemDefinitionDTO | null) => {
           ) as ItemConsumptionMethod,
         },
         tradingConfig: item.tradingConfig ? { ...item.tradingConfig } : undefined,
+        upgradeConfig: item.upgradeConfig
+          ? {
+              steps: item.upgradeConfig.steps.map(step => ({
+                from: enumToString(ItemQuality, step.from) as ItemQuality,
+                price: step.price,
+                materials: step.materials?.map(material => ({ ...material })) ?? [],
+              })),
+            }
+          : undefined,
         requiredMaterials: item.requiredMaterials?.map(material => ({ ...material })) ?? [],
         
         // Map category DTO blocks with inline enum string safety transforms
