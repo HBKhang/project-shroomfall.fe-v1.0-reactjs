@@ -13,6 +13,7 @@ import { UserManagement } from '../../admin-components/user-management/UserManag
 import { DesignDefinitionManagement } from '../../designer-components/versioning-management/DesignDefinitionManagement';
 import { QuestManagement } from '../../game-master-components/quest-management/QuestManagement';
 import { ChangePasswordModal } from './ChangePasswordModal';
+import { UpdateProfileModal } from './UpdateProfileModal';
 import type { UserSession } from '../../../models/UserSession';
 import { Role } from '../../../contracts/enum/identity-domain/role';
 import './WorkspaceLayout.css';
@@ -68,6 +69,7 @@ const getMenuItemsForRole = (role: Role) => MENU_ITEMS.filter((item) => item.rol
 export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ username, role, onLogout }) => {
   const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'Disconnected';
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+  const [isUpdateProfileOpen, setIsUpdateProfileOpen] = useState(false);
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b border-sky-100 bg-white px-6 shadow-sm font-sans antialiased">
@@ -92,9 +94,16 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ username, role
               {role}
             </div>
           </div>
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-sky-600 text-sm font-bold text-white shadow-sm shadow-sky-200">
-            {username.charAt(0).toUpperCase()}
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsUpdateProfileOpen(true)}
+            aria-label="Update profile"
+            title="Update profile"
+            className="group flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-sky-600 text-sm font-bold text-white shadow-sm shadow-sky-200 transition hover:from-sky-500 hover:to-sky-700 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 cursor-pointer"
+          >
+            <span className="group-hover:hidden group-focus-visible:hidden">{username.charAt(0).toUpperCase()}</span>
+            <span className="material-symbols-outlined hidden text-[18px] group-hover:inline group-focus-visible:inline" aria-hidden="true">edit</span>
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
@@ -114,6 +123,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ username, role
       </div>
 
       {isChangePasswordOpen && <ChangePasswordModal onClose={() => setIsChangePasswordOpen(false)} />}
+      {isUpdateProfileOpen && <UpdateProfileModal currentName={username} onClose={() => setIsUpdateProfileOpen(false)} />}
     </header>
   );
 };

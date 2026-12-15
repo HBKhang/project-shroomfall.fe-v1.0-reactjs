@@ -37,7 +37,7 @@ export const useIdentity = () => {
   // 3. Update Profile Mutation
   const updateProfileMutation = useMutation({
     mutationFn: async (dto: UpdateProfileDTO): Promise<void> => {
-      await apiClient.put('/identity/profile', dto);
+      await apiClient.put('/management/identity/profile', dto);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user-profile'] });
