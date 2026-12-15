@@ -1,4 +1,5 @@
 import type { EffectDefinitionDTO } from "../../../../../contracts/dto/definition/meta-domain/effect-definition-dto";
+import { RemoveIconButton } from "../../../../common/IconButton/IconButton";
 
 interface EffectSelectionMatrixProps {
     selectedIds: string[];
@@ -94,6 +95,23 @@ export function EffectSelectionMatrix({
                             </label>
                         );
                     })
+                )}
+            </div>
+
+            {/* Selected effects, kept visible even when the search filters them out */}
+            <div className="mt-3">
+                <label className={labelClass}>Selected Effects ({selectedIds.length})</label>
+                {selectedIds.length === 0 ? (
+                    <p className="text-xs text-sky-500">No effects selected.</p>
+                ) : (
+                    <div className="flex flex-col gap-1.5">
+                        {selectedIds.map(id => (
+                            <div key={id} className="flex items-center justify-between gap-2 rounded-md border border-sky-100 bg-sky-50/40 px-3 py-1.5">
+                                <span className="font-mono text-xs text-blue-700">{id}</span>
+                                <RemoveIconButton label={`Remove effect ${id}`} onClick={() => onToggleEffect(id)} />
+                            </div>
+                        ))}
+                    </div>
                 )}
             </div>
         </>
