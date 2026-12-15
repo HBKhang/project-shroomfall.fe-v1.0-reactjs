@@ -266,7 +266,7 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
                   }}
                   className="rounded border-sky-300 text-sky-600 focus:ring-sky-400 cursor-pointer"
                 />
-                Is Stackable Item?
+                Is Stackable?
               </label>
               <input
                 type="number"
