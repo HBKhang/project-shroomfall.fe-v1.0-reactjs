@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { FileImportModal } from '../../common/FileImportModal/FileImportModal';
 import { useDesignAllEntities, useImportEntityDefinitions } from '../../../api/hooks/useDesign';
 import { EntityUpsertForm } from './EntityUpsertForm';
 import { EntityType } from '../../../contracts/enum/entity-domain/entity-type';
@@ -19,7 +20,6 @@ export const EntityManagement: React.FC = () => {
 
     // --- Upload Modal State & Mutation ---
     const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-    const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const importEntityMutation = useImportEntityDefinitions();
 
     // Dynamic hook pipeline driven cleanly by queryParams
@@ -47,20 +47,10 @@ export const EntityManagement: React.FC = () => {
         setQueryParams(prev => ({ ...prev, pageNumber: newPage }));
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files[0]) {
-            setSelectedFile(e.target.files[0]);
-        }
-    };
-
-    const handleUploadSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!selectedFile) return;
-
-        importEntityMutation.mutate(selectedFile, {
+    const handleUploadSubmit = (file: File) => {
+        importEntityMutation.mutate(file, {
             onSuccess: () => {
                 setIsUploadModalOpen(false);
-                setSelectedFile(null);
                 refetch();
             },
         });
@@ -69,7 +59,6 @@ export const EntityManagement: React.FC = () => {
     const closeModal = () => {
         if (importEntityMutation.isPending) return;
         setIsUploadModalOpen(false);
-        setSelectedFile(null);
         importEntityMutation.reset();
     };
 
@@ -213,84 +202,13 @@ export const EntityManagement: React.FC = () => {
 
             {/* Upload File Pop-up Modal */}
             {isUploadModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-sky-950/40 backdrop-blur-sm p-4">
-                    <div className="w-full max-w-md rounded-2xl border border-sky-100 bg-white p-6 shadow-xl transition-all">
-                        <div className="flex items-center justify-between border-b border-sky-100 pb-3">
-                            <h3 className="text-lg font-bold text-sky-950">
-                                Import Entity Definitions
-                            </h3>
-                            <button
-                                type="button"
-                                onClick={closeModal}
-                                disabled={importEntityMutation.isPending}
-                                className="rounded-lg p-1 text-sky-400 hover:bg-sky-50 hover:text-sky-600 disabled:opacity-50 cursor-pointer"
-                            >
-                                ✕
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleUploadSubmit} className="mt-4 space-y-4">
-                            <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-sky-200 bg-sky-50/50 p-6 transition hover:bg-sky-50">
-                                <span className="material-symbols-outlined text-[36px] text-sky-500 mb-2">
-                                    cloud_upload
-                                </span>
-                                <p className="text-xs text-sky-600 font-medium text-center mb-3">
-                                    Upload file containing entity blueprint schemas
-                                </p>
-
-                                <input
-                                    type="file"
-                                    id="entity-file-input"
-                                    onChange={handleFileChange}
-                                    className="hidden"
-                                />
-
-                                <label
-                                    htmlFor="entity-file-input"
-                                    className="cursor-pointer rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-sky-700 shadow-sm border border-sky-200 hover:bg-sky-50 transition"
-                                >
-                                    Choose File
-                                </label>
-
-                                {selectedFile && (
-                                    <span className="mt-3 text-xs font-semibold text-sky-800 bg-sky-100 px-2.5 py-1 rounded-md max-w-full truncate">
-                                        {selectedFile.name}
-                                    </span>
-                                )}
-                            </div>
-
-                            {importEntityMutation.isError && (
-                                <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-                                    Failed to upload file. Please verify schema format and try again.
-                                </div>
-                            )}
-
-                            <div className="flex items-center justify-end gap-3 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={closeModal}
-                                    disabled={importEntityMutation.isPending}
-                                    className="rounded-lg border border-sky-200 bg-white px-4 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-50 transition disabled:opacity-50 cursor-pointer"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={!selectedFile || importEntityMutation.isPending}
-                                    className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:bg-sky-300 cursor-pointer"
-                                >
-                                    {importEntityMutation.isPending && (
-                                        <svg className="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                                        </svg>
-                                    )}
-                                    {importEntityMutation.isPending ? 'Uploading...' : 'Confirm Upload'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                <FileImportModal
+                    title="Import Entity Definitions"
+                    onClose={closeModal}
+                    onSubmit={handleUploadSubmit}
+                    isPending={importEntityMutation.isPending}
+                    isError={importEntityMutation.isError}
+                />
             )}
         </div>
     );

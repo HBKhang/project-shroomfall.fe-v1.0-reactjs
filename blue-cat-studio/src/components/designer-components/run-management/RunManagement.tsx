@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { FileImportModal } from '../../common/FileImportModal/FileImportModal';
 import { useDesignAllRuns } from '../../../api/hooks/useDesign';
 import { useImportRunDefinition } from '../../../api/hooks/useDesign';
 import type { RunDefinitionQueryDTO } from '../../../contracts/dto/feature/design/command/run-definition-query-dto';
@@ -11,13 +12,12 @@ export const RunManagement: React.FC = () => {
     });
 
     const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-    const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
     const { data, isLoading, isError, refetch } = useDesignAllRuns(
         queryParams as RunDefinitionQueryDTO
     );
 
-    const { mutate: uploadRun, isPending: isUploading } = useImportRunDefinition();
+    const { mutate: uploadRun, isPending: isUploading, isError: isUploadError, reset: resetUpload } = useImportRunDefinition();
 
     const updateFilterField = (field: keyof RunDefinitionQueryDTO, value: any) => {
         setQueryParams((prev) => ({
@@ -34,13 +34,14 @@ export const RunManagement: React.FC = () => {
         }));
     };
 
-    const handleUploadSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!selectedFile) return;
+    const closeUploadModal = () => {
+        setIsUploadModalOpen(false);
+        resetUpload();
+    };
 
-        uploadRun(selectedFile, {
+    const handleUploadSubmit = (file: File) => {
+        uploadRun(file, {
             onSuccess: () => {
-                setSelectedFile(null);
                 setIsUploadModalOpen(false);
                 refetch();
             },
@@ -203,50 +204,13 @@ export const RunManagement: React.FC = () => {
 
             {/* Upload Modal Overlay */}
             {isUploadModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-sky-950/40 backdrop-blur-xs p-4">
-                    <div className="w-full max-w-lg rounded-xl border border-sky-100 bg-white p-6 shadow-xl flex flex-col gap-4">
-                        <div className="flex items-center justify-between border-b border-sky-100 pb-3">
-                            <h3 className="text-base font-semibold text-sky-950">Upload Run Definition Package</h3>
-                            <button
-                                onClick={() => setIsUploadModalOpen(false)}
-                                className="text-sky-400 hover:text-sky-700 font-bold text-lg cursor-pointer"
-                            >
-                                ✕
-                            </button>
-                        </div>
-
-                        <p className="text-xs text-sky-600/80">
-                            Select a valid package file (JSON format) to import or update a run definition.
-                        </p>
-
-                        <form onSubmit={handleUploadSubmit} className="flex flex-col gap-4">
-                            <input
-                                type="file"
-                                onChange={(e) => e.target.files && setSelectedFile(e.target.files[0])}
-                                className="block w-full text-sm text-sky-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 cursor-pointer"
-                            />
-
-                            <div className="flex justify-end gap-2 pt-3 border-t border-sky-100">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsUploadModalOpen(false)}
-                                    className="rounded-lg border border-sky-200 bg-white px-4 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 cursor-pointer"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={!selectedFile || isUploading}
-                                    className={`rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition ${
-                                        selectedFile && !isUploading ? 'hover:bg-sky-500 cursor-pointer' : 'opacity-50 cursor-not-allowed'
-                                    }`}
-                                >
-                                    {isUploading ? 'Uploading Matrix...' : 'Commit Upload Package'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                <FileImportModal
+                    title="Import Run Definitions"
+                    onClose={closeUploadModal}
+                    onSubmit={handleUploadSubmit}
+                    isPending={isUploading}
+                    isError={isUploadError}
+                />
             )}
         </div>
     );
