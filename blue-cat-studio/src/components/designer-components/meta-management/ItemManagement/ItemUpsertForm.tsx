@@ -17,7 +17,7 @@ import { ItemMeleeConfig } from './ItemConfig/ItemMeleeConfig';
 import { ItemUpgradeConfig } from './ItemConfig/ItemUpgradeConfig';
 import { ItemQuality } from '../../../../contracts/enum/meta-domain/item/item-quality';
 import { CustomSelect } from '../../../common/CustomSelect/CustomSelect';
-import { RemoveIconButton } from '../../../common/IconButton/IconButton';
+import { AddIconButton, RemoveIconButton } from '../../../common/IconButton/IconButton';
 
 interface ItemUpsertFormProps {
   item?: ItemDefinitionDTO | null;
@@ -173,9 +173,9 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
           })),
         }
         : undefined,
-      requiredMaterials: formData.requiredMaterials.filter(material =>
-        material.itemDefinitionID.trim() && material.materialItemDefinitionID.trim() && material.quantity > 0
-      ),
+      requiredMaterials: formData.requiredMaterials
+        .filter(material => material.materialItemDefinitionID.trim() && material.quantity > 0)
+        .map(material => ({ ...material, itemDefinitionID: formData.id })),
 
       consumableConfig: currentCat === ItemCategory.Consumable && formData.consumableConfig
         ? formData.consumableConfig
@@ -352,8 +352,9 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
           />
         </div>
 
-        {/* COLUMN 2: Trading + Crafting Materials */}
-        <div className="flex flex-col gap-4 bg-sky-50/30 p-4 rounded-xl border border-sky-100">
+        {/* COLUMN 2: Trading box + Crafting box */}
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-4 bg-sky-50/30 p-4 rounded-xl border border-sky-100">
           <h4 className="text-xs font-bold text-sky-800 uppercase tracking-wider border-b border-sky-100 pb-2">
             Trading Configuration
           </h4>
@@ -383,21 +384,25 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
               />
             </div>}
           </div>
+          </div>
 
-          <section className="rounded-lg border border-sky-100 bg-white p-3">
-            <div className="mb-2 flex items-center justify-between">
-              <label className={labelClass}>Required Materials</label>
-              <button type="button" onClick={() => setFormData(prev => ({ ...prev, requiredMaterials: [...prev.requiredMaterials, { itemDefinitionID: prev.id, materialItemDefinitionID: '', quantity: 1 }] }))} className="text-xs font-semibold text-sky-700">Add material</button>
+          {/* Crafting recipe; each row's owner is this item, so its ID box isn't shown */}
+          <div className="flex flex-col gap-4 bg-sky-50/30 p-4 rounded-xl border border-sky-100">
+            <div className="flex items-center justify-between border-b border-sky-100 pb-2">
+              <h4 className="text-xs font-bold text-sky-800 uppercase tracking-wider">
+                Crafting Configuration
+              </h4>
+              <AddIconButton label="Add material" onClick={() => setFormData(prev => ({ ...prev, requiredMaterials: [...prev.requiredMaterials, { itemDefinitionID: prev.id, materialItemDefinitionID: '', quantity: 1 }] }))} />
             </div>
-            {formData.requiredMaterials.map((material, index) => <div key={index} className="mb-2 grid grid-cols-[1fr_1fr_76px_auto] gap-2">
-              <input aria-label="Item definition ID" value={material.itemDefinitionID} onChange={e => setFormData(prev => ({ ...prev, requiredMaterials: prev.requiredMaterials.map((entry, i) => i === index ? { ...entry, itemDefinitionID: e.target.value } : entry) }))} className={baseInputClass} placeholder="Item definition ID" />
+            <div>
+            {formData.requiredMaterials.map((material, index) => <div key={index} className="mb-2 grid grid-cols-[1fr_76px_auto] gap-2">
               <input aria-label="Material item definition ID" value={material.materialItemDefinitionID} onChange={e => setFormData(prev => ({ ...prev, requiredMaterials: prev.requiredMaterials.map((entry, i) => i === index ? { ...entry, materialItemDefinitionID: e.target.value } : entry) }))} className={baseInputClass} placeholder="Material item ID" />
               <input aria-label="Material quantity" type="number" min={1} value={material.quantity} onChange={e => setFormData(prev => ({ ...prev, requiredMaterials: prev.requiredMaterials.map((entry, i) => i === index ? { ...entry, quantity: Number(e.target.value) } : entry) }))} className={baseInputClass} />
               <RemoveIconButton label="Remove material" onClick={() => setFormData(prev => ({ ...prev, requiredMaterials: prev.requiredMaterials.filter((_, i) => i !== index) }))} className="self-center" />
             </div>)}
-            {formData.requiredMaterials.length === 0 && <p className="text-xs text-sky-500">No required materials.</p>}
-          </section>
-
+            {formData.requiredMaterials.length === 0 && <p className="text-xs text-sky-500">Not craftable: no required materials.</p>}
+            </div>
+          </div>
         </div>
 
         {/* COLUMN 3: Upgrade */}
