@@ -101,7 +101,6 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ username, role
             title="Update profile"
             className="group flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-sky-600 text-sm font-bold text-white shadow-sm shadow-sky-200 transition hover:from-sky-500 hover:to-sky-700 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 cursor-pointer"
           >
-            <span className="group-hover:hidden group-focus-visible:hidden">{username.charAt(0).toUpperCase()}</span>
             <span className="material-symbols-outlined hidden text-[18px] group-hover:inline group-focus-visible:inline" aria-hidden="true">edit</span>
           </button>
         </div>
