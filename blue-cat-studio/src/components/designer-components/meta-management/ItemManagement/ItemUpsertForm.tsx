@@ -150,6 +150,8 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
 
       cooldown: formData.cooldown,
 
+      energyConsume: formData.energyConsume,
+
       triggeredAction:
         formData.triggeredAction &&
           formData.triggeredAction !== EntityAction.NONE
@@ -312,16 +314,62 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
             </div>
 
             <div>
-              <label className={labelClass}>Cooldown (seconds)</label>
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-sky-700 uppercase tracking-wider mb-1.5 select-none">
+                <input
+                  type="checkbox"
+                  checked={formData.cooldown !== undefined}
+                  onChange={(e) => {
+                    setFormData(prev => ({
+                      ...prev,
+                      cooldown: e.target.checked
+                        ? (prev.cooldown ?? 1)
+                        : undefined
+                    }));
+                  }}
+                  className="rounded border-sky-300 text-sky-600 focus:ring-sky-400 cursor-pointer"
+                />
+                Has Cooldown?
+              </label>
               <input
                 type="number"
                 name="cooldown"
                 value={formData.cooldown ?? ''}
                 onChange={handleInputChange}
-                className={baseInputClass}
+                disabled={formData.cooldown === undefined}
+                className={`${baseInputClass} disabled:opacity-50 disabled:bg-slate-100`}
+                placeholder="No Cooldown"
                 min={0}
                 step={0.1}
-                required
+              />
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-sky-700 uppercase tracking-wider mb-1.5 select-none">
+                <input
+                  type="checkbox"
+                  checked={formData.energyConsume !== undefined}
+                  onChange={(e) => {
+                    setFormData(prev => ({
+                      ...prev,
+                      energyConsume: e.target.checked
+                        ? (prev.energyConsume ?? 5)
+                        : undefined
+                    }));
+                  }}
+                  className="rounded border-sky-300 text-sky-600 focus:ring-sky-400 cursor-pointer"
+                />
+                Consumes Energy?
+              </label>
+              <input
+                type="number"
+                name="energyConsume"
+                value={formData.energyConsume ?? ''}
+                onChange={handleInputChange}
+                disabled={formData.energyConsume === undefined}
+                className={`${baseInputClass} disabled:opacity-50 disabled:bg-slate-100`}
+                placeholder="Free To Use"
+                min={0}
+                step={1}
               />
             </div>
           </div>
