@@ -358,7 +358,7 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
                   }}
                   className="rounded border-sky-300 text-sky-600 focus:ring-sky-400 cursor-pointer"
                 />
-                Consumes Energy?
+                Needs Energy?
               </label>
               <input
                 type="number"
