@@ -148,6 +148,8 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
 
       maxDurability: formData.maxDurability,
 
+      cooldown: formData.cooldown,
+
       triggeredAction:
         formData.triggeredAction &&
           formData.triggeredAction !== EntityAction.NONE
@@ -306,6 +308,20 @@ export const ItemUpsertForm: React.FC<ItemUpsertFormProps> = ({ item, onClose })
                 className={`${baseInputClass} disabled:opacity-50 disabled:bg-slate-100`}
                 placeholder="No Durability"
                 min={1}
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>Cooldown (seconds)</label>
+              <input
+                type="number"
+                name="cooldown"
+                value={formData.cooldown ?? ''}
+                onChange={handleInputChange}
+                className={baseInputClass}
+                min={0}
+                step={0.1}
+                required
               />
             </div>
           </div>

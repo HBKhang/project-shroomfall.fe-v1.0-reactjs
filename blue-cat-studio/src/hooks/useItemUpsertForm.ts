@@ -25,6 +25,7 @@ export const useItemUpsertForm = (item?: ItemDefinitionDTO | null) => {
     category: ItemCategory.Material,
     maxStack: undefined,
     maxDurability: undefined,
+    cooldown: 5,
     triggeredAction: EntityAction.NONE,
     presentation: undefined,
     costConfig: {
@@ -50,6 +51,7 @@ export const useItemUpsertForm = (item?: ItemDefinitionDTO | null) => {
         category: itemCategory,
         maxStack: item.maxStack ?? undefined,
         maxDurability: item.maxDurability ?? undefined,
+        cooldown: item.cooldown ?? 0,
         triggeredAction:
           item.triggeredAction == null
             ? EntityAction.NONE
@@ -116,6 +118,7 @@ export const useItemUpsertForm = (item?: ItemDefinitionDTO | null) => {
         category: ItemCategory.Material,
         maxStack: undefined,
         maxDurability: undefined,
+        cooldown: 5,
         triggeredAction: EntityAction.NONE,
         costConfig: { method: ItemConsumptionMethod.None },
         tradingConfig: undefined,

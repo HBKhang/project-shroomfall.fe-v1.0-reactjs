@@ -10,4 +10,5 @@ export enum EntityAction {
   DAMAGED = "DAMAGED",
   SHOOT = "SHOOT",
   NONE = "NONE",
+  CAST = "CAST",
 }

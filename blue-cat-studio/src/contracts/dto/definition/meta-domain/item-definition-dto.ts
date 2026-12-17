@@ -23,6 +23,7 @@ export interface ItemDefinitionDTO {
   category: ItemCategory;
   maxStack?: number;
   maxDurability?: number;
+  cooldown: number;
   triggeredAction?: EntityAction;
   presentation?: ItemPresentationDefinitionDTO;
   consumableConfig?: ConsumableConfigDTO;
